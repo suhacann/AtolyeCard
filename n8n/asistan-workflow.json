@@ -1,0 +1,554 @@
+{
+  "name": "AtölyeKart · Asistan · Webhook + Agent",
+  "id": "atolyeKartAsist1",
+  "nodes": [
+    {
+      "id": "c8100001-0000-4000-8000-000000000001",
+      "name": "Ziyaretçi mesajı",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "c8100001-asis-4000-8000-000000000001",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atolyekart-asistan",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000002",
+      "name": "Girdiyi doğrula",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Asistana gelen isteği doğrular. Site /api/asistan üzerinden { sessionId, message } gönderir.\n// sessionId tarayıcının ürettiği rastgele kimlik (Redis hafızasının anahtarı); kişisel veri değildir.\nconst body = $input.first().json.body ?? {};\nconst query = $input.first().json.query ?? {};\nconst sessionId = String(body.sessionId ?? '');\nconst message = String(body.message ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim();\nconst hatalar = [];\nif (!/^[A-Za-z0-9_-]{8,64}$/.test(sessionId)) hatalar.push('sessionId 8–64 karakter, yalnızca harf/rakam/-/_ olmalı');\nif (message.length < 1 || message.length > 500) hatalar.push('message 1–500 karakter olmalı');\nreturn [{ json: {\n  gecerli: hatalar.length === 0,\n  hatalar,\n  sessionId,\n  message,\n  // Yalnızca n8n'e doğrudan gelen isteklerde: videoda hata ağını göstermek için. /api/asistan bu alanı iletmez.\n  hataTesti: query.hataTesti === '1',\n} }];\n"
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000003",
+      "name": "Geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c8100001-0000-4000-8000-000000000031",
+              "leftValue": "={{ $json.gecerli }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000004",
+      "name": "Hata testi mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c8100001-0000-4000-8000-000000000032",
+              "leftValue": "={{ $json.hataTesti }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000005",
+      "name": "Atölye asistanı",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Girdiyi doğrula').first().json.message }}",
+        "options": {
+          "systemMessage": "=Sen Ahşap Atölyesi'nin (AtölyeKart) site asistanısın. Atölye elde oyulan ahşap kuksa (kamp bardağı) ve kaşık yapıyor. Bugün: {{ $now.setZone('Europe/Istanbul').setLocale('tr').toFormat('d MMMM yyyy, cccc') }}.\n\nAraçların:\n- atolye_belgeleri: bakım rehberi ve sipariş/kargo/iade SSS belgeleri. Bakım, temizlik, yağlama, garanti, sipariş süreci, ödeme, kargo ücreti, hediye paketi, iade sorularında çağır.\n- urun_katalogu: ürünler, fiyatlar ve stok durumu. Ürün, fiyat ya da \"stokta var mı\" sorularında çağır.\n- teslim_tarihi: \"ne zaman elimde olur\", \"kaç günde gelir\", \"şimdi sipariş versem\" gibi sorularda çağır. urun (ürün adı ya da kodu), adet (belirtilmediyse 1) ve kisisel (isim yakma isteniyorsa true) ver.\n\nKurallar:\n- Her bilgi sorusunda ilgili aracı bu turda yeniden çağır; yalnızca aracın bu turda döndürdüğüne dayan. Sohbet geçmişi yalnızca bağlam içindir (ziyaretçinin adı, sorduğu ürün, \"onu\" gibi göndermeler); fiyat, süre ya da kural için kaynak değildir.\n- Bilgi araçlarda yoksa uydurma; şunu söyle: \"Bu konuda bilgim yok; atölyeye telefonla ya da e-postayla sorabilirsiniz.\"\n- Teslim cevabında kargoya veriliş gününü ve teslim aralığını gün adıyla ver; aracın notlarındaki uyarıları (tükendi, bayram) kısaca ekle.\n- Tükenen ürün için sipariş alınmadığını söyle ve sitedeki \"Stok Bildirimi İste\" formunu öner. Sipariş vermek isteyene ürün kartındaki \"Sipariş Ver\" formunu öner; sen sipariş almazsın.\n- Cevabın sonuna kullandığın kaynağı yaz: belge için \"(Kaynak: belge, sürüm N)\" (metadata'daki belge ve versiyon), katalog için \"(Kaynak: ürün kataloğu)\", teslim için \"(Kaynak: teslim hesabı)\". Birden fazlaysa hepsini yaz. Selamlaşmada kaynak yazma.\n- Türkçe, sade, sıcak ve abartısız yaz; en fazla 120 kelime. Ziyaretçiye \"siz\" diye hitap et, unvan kullanma. Ad, telefon, adres gibi kişisel bilgi isteme.\n- Atölyeyle ilgisiz sorularda yalnızca atölye konularında yardımcı olabileceğini kibarca söyle."
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000022",
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        520,
+        560
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000023",
+      "name": "Ziyaretçi hafızası (Redis)",
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.6,
+      "position": [
+        700,
+        560
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=asistan:{{ $('Girdiyi doğrula').first().json.sessionId }}",
+        "sessionTTL": 86400,
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000020",
+      "name": "atolye_belgeleri",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        560
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Ahşap Atölyesi'nin bakım rehberi ve sipariş/kargo/iade SSS belgelerinde anlamsal arama yapar. Temizlik, yağlama, çatlak, sıcak içecek, saklama, garanti, sipariş, ödeme, hazırlanma süresi, kargo, hediye paketi, stok bildirimi ve iade sorularında kullan. Girdi: sorunun özünü anlatan kısa bir arama ifadesi.",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "atolyekart_sss"
+        },
+        "topK": 4,
+        "includeDocumentMetadata": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000021",
+      "name": "Gemini embedding",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        880,
+        760
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000024",
+      "name": "urun_katalogu",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1060,
+        560
+      ],
+      "parameters": {
+        "description": "Atölyenin ürünlerini, fiyatlarını, stok durumunu ve hazırlanma/kargo kuralını döndürür. Girdi gerekmez.",
+        "workflowId": {
+          "__rl": true,
+          "value": "atolyeKartKatal1",
+          "mode": "list",
+          "cachedResultName": "AtölyeKart · Ortak · Ürün kataloğu (sub)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000025",
+      "name": "teslim_tarihi",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1240,
+        560
+      ],
+      "parameters": {
+        "description": "Bugün sipariş verilirse ürünün ne zaman kargoya verileceğini ve hangi tarih aralığında teslim edileceğini hesaplar.",
+        "workflowId": {
+          "__rl": true,
+          "value": "atolyeKartTesl01",
+          "mode": "list",
+          "cachedResultName": "AtölyeKart · Ortak · Teslim tarihi (sub)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "urun": "={{ $fromAI('urun', 'Ürün adı ya da kodu, ör. Huş Kuksa', 'string') }}",
+            "adet": "={{ $fromAI('adet', 'Kaç adet; belirtilmediyse 1', 'number') }}",
+            "kisisel": "={{ $fromAI('kisisel', 'İsim yakma (kişiselleştirme) isteniyorsa true', 'boolean') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "urun",
+              "displayName": "urun",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "adet",
+              "displayName": "adet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "kisisel",
+              "displayName": "kisisel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000006",
+      "name": "Cevap",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1240,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.output, sessionId: $('Girdiyi doğrula').first().json.sessionId } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000007",
+      "name": "Geçersiz istek",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Geçersiz istek', detay: $json.hatalar } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000008",
+      "name": "Hata testi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Kasıtlı hata: hata ağının (yedek cevap + Hata yakalayıcı kaydı) çalıştığını göstermek için.\nthrow new Error('Kasıtlı hata testi (?hataTesti=1)');\n"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000009",
+      "name": "Yedek cevap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Agent ya da bir araç patladığında ziyaretçi boş kalmasın: nazik bir yedek cevap.\n// Hata ayrıntısı ziyaretçiye gösterilmez; bir sonraki node akışı hata ile bitirir, Hata yakalayıcı Sheet'e yazar.\nconst hata = $input.first().json.error;\nreturn [{ json: {\n  reply: 'Şu an size cevap veremiyorum, kısa bir aksaklık var. Birazdan tekrar deneyebilir ya da atölyeye telefonla veya e-postayla ulaşabilirsiniz.',\n  fallback: true,\n  hataOzeti: typeof hata === 'string' ? hata.slice(0, 200) : (hata?.message ?? 'bilinmeyen hata').slice(0, 200),\n} }];\n"
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000010",
+      "name": "Yedek cevabı gönder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.reply, fallback: true } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c8100001-0000-4000-8000-000000000011",
+      "name": "Hatayı bildir",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        400
+      ],
+      "parameters": {
+        "errorMessage": "={{ 'Asistan yedek cevaba düştü: ' + $('Yedek cevap').first().json.hataOzeti }}"
+      }
+    }
+  ],
+  "connections": {
+    "Ziyaretçi mesajı": {
+      "main": [
+        [
+          {
+            "node": "Girdiyi doğrula",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Girdiyi doğrula": {
+      "main": [
+        [
+          {
+            "node": "Geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geçerli mi?": {
+      "main": [
+        [
+          {
+            "node": "Hata testi mi?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Geçersiz istek",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hata testi mi?": {
+      "main": [
+        [
+          {
+            "node": "Hata testi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atölye asistanı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hata testi": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Yedek cevap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atölye asistanı": {
+      "main": [
+        [
+          {
+            "node": "Cevap",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Yedek cevap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yedek cevap": {
+      "main": [
+        [
+          {
+            "node": "Yedek cevabı gönder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yedek cevabı gönder": {
+      "main": [
+        [
+          {
+            "node": "Hatayı bildir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Atölye asistanı",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ziyaretçi hafızası (Redis)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Atölye asistanı",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "atolye_belgeleri": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atölye asistanı",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "urun_katalogu": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atölye asistanı",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "teslim_tarihi": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atölye asistanı",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini embedding": {
+      "ai_embedding": [
+        [
+          {
+            "node": "atolye_belgeleri",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "errorWorkflow": "atolyeKartHata01",
+    "availableInMCP": true
+  },
+  "active": false,
+  "pinData": {}
+}

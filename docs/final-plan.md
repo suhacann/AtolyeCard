@@ -32,9 +32,9 @@ Hata ağı: araçlarda yeniden deneme · Agent patlarsa nazik yedek cevap · Hat
 
 ## Eksikler
 
-1. Asistan workflow'u: Webhook girişi + Agent + RAG + Redis + iki araç
+1. ~~Asistan workflow'u~~ ✓ `AtölyeKart · Asistan · Webhook + Agent` (`n8n/asistan-workflow.json`)
 2. ~~`/api/products`~~ ✓ + `/api/delivery-estimate` ✓; kurallar `src/data/leadTime.js`'te. n8n'deki 3 elle senkron kopyanın kalkması 27–28 Kas işi
-3. `urun_katalogu` ve `teslim_tarihi` sub-workflow'ları; sipariş akışı da hazırlanma süresini buradan alır (kural tek yerde)
+3. ~~`urun_katalogu` ve `teslim_tarihi` sub-workflow'ları~~ ✓; sipariş akışı da hazırlanma süresini buradan alır (kural tek yerde)
 4. Hata ağı: araç ve Agent node'larında yeniden deneme, hata çıkışından yedek cevap, Günlük özet'e de Error Workflow
 5. Sitede sohbet kutusu + `/api/asistan` (yerelde; canlı site yerel n8n'e erişemiyor)
 6. Video metni, prova, kayıt, Drive'a yükleme
@@ -44,8 +44,8 @@ Hata ağı: araçlarda yeniden deneme · Agent patlarsa nazik yedek cevap · Hat
 | Tarih | İş | Durum |
 |---|---|---|
 | 21–23 Kas | Bu plan; isimlendirme standardı; Drive yedekleme workflow'u, ilk yedek Drive'da | standart ✓, yedekleme kuruldu (Drive bağlantısı bekleniyor) |
-| 24–26 Kas | `/api/products`; `urun_katalogu` + `teslim_tarihi` sub-workflow'ları; asistan workflow'u | uç noktalar canlıda ✓ (23 Kas, `/api/products`, `/api/delivery-estimate`); iki sub-workflow yayında ve test edildi ✓; asistan workflow'u sırada |
-| 27–28 Kas | Hata ağı; sipariş akışını sub-workflow'lara bağlama | |
+| 24–26 Kas | `/api/products`; `urun_katalogu` + `teslim_tarihi` sub-workflow'ları; asistan workflow'u | uç noktalar canlıda ✓ (23 Kas, `/api/products`, `/api/delivery-estimate`); iki sub-workflow yayında ve test edildi ✓; asistan workflow'u yayında ve test edildi ✓ (23 Kas: katalog, teslim tarihi, bakım belgesi, tükenen ürün, ad hatırlama, başka ziyaretçi, Bitcoin → belgeden; geçersiz istek 400) |
+| 27–28 Kas | Hata ağı; sipariş akışını sub-workflow'lara bağlama | asistan hata ağı ✓ (yedek cevap + Hata yakalayıcı Sheet kaydı, `?hataTesti=1` #122 → #123); sipariş akışı ve Günlük özet'e Error Workflow sırada |
 | 29–30 Kas | Sohbet kutusu + `/api/asistan`; uçtan uca test | |
 | 1–2 Ara | Video metni (~2 dk demo, ~2 dk mimari, ~1 dk kararlar), prova, kayıt, Drive | |
 | 3 Ara | Yedek gün | |
