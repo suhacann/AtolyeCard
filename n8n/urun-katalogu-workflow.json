@@ -1,0 +1,83 @@
+{
+  "name": "AtölyeKart · Ortak · Ürün kataloğu (sub)",
+  "id": "atolyeKartKatal1",
+  "nodes": [
+    {
+      "id": "c7100001-0000-4000-8000-000000000001",
+      "name": "Çağrıldığında",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "c7100001-0000-4000-8000-000000000002",
+      "name": "Katalogu al (/api/products)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "url": "https://atolyekart-murex.vercel.app/api/products",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "c7100001-0000-4000-8000-000000000003",
+      "name": "Katalog özeti",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Asistanın urun_katalogu aracı: sitenin /api/products uç noktasından gelen katalogu sade bir listeye çevirir.\n// Ürün verisinin tek kaynağı src/data/products.js; burada kopya yok.\nconst { products, rules } = $input.first().json;\nconst tl = (n) => n.toLocaleString('tr-TR') + ' ₺';\nconst h = rules.preparation;\nreturn [{ json: {\n  urunler: products.map((u) => ({ kod: u.id, ad: u.name, kategori: u.categoryLabel, fiyat: tl(u.price), durum: u.inStock ? 'stokta' : 'tükendi' })),\n  hazirlanmaKurali: `Kuksa ${h.kuksa.base} iş günü + her ek kuksa ${h.kuksa.perExtra} iş günü; kaşık ${h.kasik.base} iş günü + her ek kaşık ${h.kasik.perExtra} iş günü; en fazla ${rules.maxPreparationDays} iş günü. İsim yakma +${rules.personalizationDays} iş günü.`,\n  kargo: `Kargoya verildikten sonra ${rules.shippingDays.min}–${rules.shippingDays.max} iş günü.`,\n} }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Çağrıldığında": {
+      "main": [
+        [
+          {
+            "node": "Katalogu al (/api/products)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Katalogu al (/api/products)": {
+      "main": [
+        [
+          {
+            "node": "Katalog özeti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "errorWorkflow": "atolyeKartHata01",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "active": false,
+  "pinData": {}
+}

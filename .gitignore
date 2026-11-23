@@ -6,3 +6,6 @@ dist
 .vercel
 .env*
 !.env.example
+# Ödev ve final görevi PDF'leri public repoya girmez
+docs/Odev_*.pdf
+docs/Final_Gorevi_*.pdf

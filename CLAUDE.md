@@ -40,9 +40,10 @@ Canlı olan: web (Vercel + GitHub Pages) ve mobil (Expo Go). n8n, Qdrant ve Redi
 
 ## Sunucu (`/api`, Vercel fonksiyonları)
 
-- Tarayıcı `src/data/sendWebhook.js` ile `POST /api/webhook`'a gönderir; payload'lar `src/data/webhookPayloads.js`. `api/*.js` ince sarmalayıcı → `server/handlers.js` (`/api/webhook`, `/api/order-token`) → `server/forwardWebhook.js`. Geliştirmede aynı `routes`'u `vite.config.js`'teki eklenti sunar
+- Tarayıcı `src/data/sendWebhook.js` ile `POST /api/webhook`'a gönderir; payload'lar `src/data/webhookPayloads.js`. `api/*.js` ince sarmalayıcı → `server/handlers.js` (`/api/webhook`, `/api/order-token`, `/api/products`, `/api/delivery-estimate`) → `server/forwardWebhook.js`. Geliştirmede aynı `routes`'u `vite.config.js`'teki eklenti sunar
 - Sipariş JWT ile korunur (`server/orderToken.js`: HS256, 15 dk, tek kullanımlık `jti`). `/api/webhook` ve `/api/order-token` IP başına dakikada 10 istek (`server/rateLimit.js`, bellek içi)
 - Payload sunucuda `server/sanitizePayload.js` ile doğrulanıp yeniden kurulur; yalnızca iki event (`order_created`, `stock_notification_requested`), `source: "atolyekart-web"` ve `consent: true` kabul edilir
+- Salt okunur uç noktalar: `GET /api/products` (katalog + kurallar) ve `GET /api/delivery-estimate?productId=&quantity=[&personalized=1][&date=YYYY-AA-GG]` (hazırlanma süresi, kargoya veriliş, teslim aralığı; iş günü, hafta sonu ve sabit resmî tatiller atlanır). Dakikada 60 istek (`READ_LIMIT`). Hazırlanma/kargo kuralları tek yerde: `src/data/leadTime.js`. n8n'deki asistan araçları bunları canlı siteden çağırır
 - Güvenlik başlıkları (CSP vb.) `vercel.json`'da. Kontrol listesi `docs/guvenlik-checklist.md`. GitHub Pages'te `/api` olmadığı için formlar orada gizli
 
 ## Mobil (`mobile/`, Expo SDK 57)
@@ -71,7 +72,7 @@ Workflow adları standarda uyar: `AtölyeKart · <Alan> · <Ne yapar>`, sub-work
 | `sss-chatbot-workflow.json` | `atolyeKartChat01` | SSS chatbotu (aşağıda). MCP'ye açık tek workflow |
 | `drive-yedekleme-workflow.json` | `atolyeKartYedek1` | Her gece 03:00 (ve elle) n8n API'den tüm workflow'ları alır, tek JSON dosyası olarak Google Drive'a yükler. Credential: "n8n API" + Google Drive (n8n'de seçilir) |
 
-**Elle senkron tutulanlar** (`products.js` değişirse güncelle): doğrulama sub-workflow'undaki ürün→kategori kataloğu, `stoktaki_urunler` aracındaki stok listesi, günlük özetteki fiyatlar. Hazırlanma süresi kuralı hem sipariş Code node'unda hem `siparis-sss` belgesinde yazılı.
+**Elle senkron tutulanlar** (`products.js` değişirse güncelle): doğrulama sub-workflow'undaki ürün→kategori kataloğu, `stoktaki_urunler` aracındaki stok listesi, günlük özetteki fiyatlar. Hazırlanma süresi kuralının kodda tek kaynağı `src/data/leadTime.js`; sipariş Code node'unda ve `siparis-sss` belgesinde hâlâ kopyası var. Final planında bunlar Ürün kataloğu / Teslim tarihi sub-workflow'larına bağlanacak.
 
 **Google Sheets bağlantısı:** Google Cloud uygulaması "Testing" modundaysa OAuth yenileme anahtarı 7 günde bir düşer ("needs to be reconnected"); sipariş ve Hata yakalayıcı birlikte hata verir. n8n → Credentials → Google Sheets account → yeniden bağlan (ya da Google Cloud'da uygulamayı "In production" yap).
 

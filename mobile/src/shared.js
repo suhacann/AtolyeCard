@@ -7,3 +7,4 @@ export { buildOrderPayload, buildStockNotificationPayload } from '../../src/data
 export { EMAIL_PATTERN, PHONE_PATTERN, MAX_LENGTH, MAX_QUANTITY } from '../../src/data/formRules.js'
 export { SITE_URL } from '../../src/data/site.js'
 export { validateProducts } from '../../src/data/validateProducts.js'
+export { PREPARATION_RULES, preparationDays, estimateDelivery } from '../../src/data/leadTime.js'

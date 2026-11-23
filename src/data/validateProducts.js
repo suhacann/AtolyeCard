@@ -1,6 +1,7 @@
 // products.js'deki yazım hatalarını bulur ve her biri için okunabilir bir mesaj döndürür.
 // Geliştirme sırasında ProductList bu mesajları konsola yazar.
 import { CATEGORIES } from './categories.js'
+import { PREPARATION_RULES } from './leadTime.js'
 
 export function validateProducts(products) {
   const problems = []
@@ -27,6 +28,10 @@ export function validateProducts(products) {
 
     if (!CATEGORIES.includes(product.category)) {
       problems.push(`${label}: category "${product.category}" geçersiz (${CATEGORIES.join(' | ')} olmalı)`)
+    }
+
+    if (CATEGORIES.includes(product.category) && !PREPARATION_RULES[product.category]) {
+      problems.push(`${label}: "${product.category}" kategorisinin hazırlanma kuralı yok (leadTime.js PREPARATION_RULES)`)
     }
 
     if (typeof product.inStock !== 'boolean') {

@@ -19,7 +19,8 @@ function devApi(env) {
             // body null kalır, forwardWebhook 400 döner
           }
 
-          const request = { method: req.method, headers: req.headers, ip: req.socket.remoteAddress, body }
+          const query = Object.fromEntries(new URL(req.originalUrl ?? req.url, 'http://localhost').searchParams)
+          const request = { method: req.method, headers: req.headers, ip: req.socket.remoteAddress, body, query }
           let response
           try {
             response = await handle(request, env)
