@@ -125,7 +125,7 @@ Bu Mac'te `/usr/local/bin/docker` kırık bir bağlantı; komutları `PATH="/App
 
 ## Final (3 Aralık)
 
-Final görevi (`docs/Final_Gorevi_BizCard.pdf`, repoda değil) AtölyeKart üzerine "AtölyeKart Asistanı" olarak yapılıyor; plan, eksikler ve kontrol listesi `docs/final-plan.md`'de. Her adımdan sonra oradaki durum sütununu güncelle.
+Final görevi (`docs/Final_Gorevi_BizCard.pdf`, repoda değil) AtölyeKart üzerine "AtölyeKart Asistanı" olarak yapılıyor (BizCard yerine AtölyeKart'ın yeterli olduğu teyit edildi); plan, eksikler ve kontrol listesi `docs/final-plan.md`'de. Her adımdan sonra oradaki durum sütununu güncelle.
 
 ## Geçmiş
 

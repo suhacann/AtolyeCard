@@ -2,7 +2,7 @@
 
 Son teslim: **3 Aralık 2026** · Teslim: en fazla 5 dakikalık ekran kaydı (demo → mimari → kararlar)
 
-Final görevi BizCard üzerine tanımlı; bu projede altı haftada kurulan parçalar AtölyeKart'ta olduğu için asistan AtölyeKart üzerine kuruluyor. "BizCard bağlantısı"nın karşılığı: sitedeki sohbet kutusu → asistan veri akışı. (Eğitmene AtölyeKart ile ilerlemenin uygun olduğu teyit edilecek.)
+Final görevi BizCard üzerine tanımlı; bu projede altı haftada kurulan parçalar AtölyeKart'ta olduğu için asistan AtölyeKart üzerine kuruluyor. "BizCard bağlantısı"nın karşılığı: sitedeki sohbet kutusu → asistan veri akışı. (AtölyeKart ile ilerlemenin yeterli olduğu teyit edildi, 26 Kas.)
 
 ## Hedef mimari
 
