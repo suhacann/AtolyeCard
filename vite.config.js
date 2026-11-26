@@ -49,6 +49,8 @@ export default defineConfig(({ command, mode }) => {
     base: command === 'build' && !isVercel ? '/AtolyeCard/' : '/',
     define: {
       'import.meta.env.VITE_HAS_API': JSON.stringify(String(hasApi)),
+      // Yalnızca açık/kapalı bilgisi tarayıcıya girer; asistanın adresi girmez.
+      'import.meta.env.VITE_HAS_ASSISTANT': JSON.stringify(String(hasApi && Boolean(env.ASSISTANT_URL))),
     },
   }
 })

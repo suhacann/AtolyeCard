@@ -11,7 +11,7 @@ const PHONE_RE = new RegExp(`^(?:${PHONE_PATTERN})$`, 'v')
 // Metin değilse boş; kontrol karakterleri (satır sonu, NUL, C1), Unicode satır/paragraf ayırıcıları ve
 // yazı yönünü değiştiren karakterler silinir, kenar boşlukları kırpılır.
 const UNSAFE_CHARS = /[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g
-const cleanText = (value) => (typeof value === 'string' ? value.replace(UNSAFE_CHARS, '').trim() : '')
+export const cleanText = (value) => (typeof value === 'string' ? value.replace(UNSAFE_CHARS, '').trim() : '')
 
 export function sanitizePayload(raw) {
   const product = products.find((p) => p.id === raw.productId)

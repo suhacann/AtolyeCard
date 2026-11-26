@@ -13,3 +13,8 @@ export const PHONE_HINT = 'Örneğin 0555 123 45 67'
 
 export const MAX_LENGTH = { name: 80, phone: 20, email: 254 }
 export const MAX_QUANTITY = 99
+
+// Asistan sohbeti: mesaj uzunluğu ve tarayıcının ürettiği oturum kimliği (Redis hafızasının anahtarı).
+// Kurallar n8n'deki "Girdiyi doğrula" node'uyla aynı; birini değiştirirsen ötekini de güncelle.
+export const CHAT_MESSAGE_MAX_LENGTH = 500
+export const SESSION_ID_PATTERN = '[A-Za-z0-9_\\-]{8,64}'

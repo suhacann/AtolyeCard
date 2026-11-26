@@ -29,6 +29,13 @@ export default function PrivacyPolicy() {
           <strong>Stok bildirimi formu:</strong> adınız, e-posta adresiniz ve haber almak istediğiniz ürün.
         </li>
         <li>
+          <strong>Atölye asistanı (sohbet kutusu):</strong> yazdığınız mesajlar ve tarayıcınızın ürettiği rastgele bir
+          sohbet kimliği. Ad, telefon, adres gibi bilgiler istemiyoruz; lütfen yazmayın. Sohbet, önceki mesajlarınızı
+          hatırlamak için 24 saat saklanır, sonra kendiliğinden silinir; tarayıcınızda da aynı süre tutulur ("Yeni
+          sohbet" ile hemen silebilirsiniz). Bir teknik hata olursa o mesaj, hatayı incelemek için en fazla 14 gün
+          saklanabilir.
+        </li>
+        <li>
           <strong>IP adresi:</strong> aynı adresten çok sayıda istek gelmesini önlemek için kısa süreliğine (birkaç
           dakika) sunucu belleğinde tutulur; biz kalıcı olarak kaydetmeyiz. Barındırma hizmeti Vercel kendi güvenlik
           ve işletim kayıtlarında IP adresini tutabilir.
@@ -40,6 +47,7 @@ export default function PrivacyPolicy() {
       <ul>
         <li>Siparişinizi telefonla teyit etmek, hazırlamak ve size ulaştırmak</li>
         <li>Tükenen ürün yeniden hazır olduğunda size bir kez e-posta göndermek</li>
+        <li>Asistanda sorularınızı ürün kataloğumuz ve bakım/sipariş belgelerimizden cevaplamak</li>
       </ul>
       <p>Bilgilerinizi pazarlama amacıyla kullanmıyor, satmıyor ya da kiralamıyoruz.</p>
 
@@ -48,7 +56,8 @@ export default function PrivacyPolicy() {
         Sipariş bilgileri, sizinle yapılacak satış sözleşmesinin kurulması ve yerine getirilmesi için işlenir (KVKK
         m. 5/2-c); bunun için ayrıca rızanız gerekmez. Stok bildirimi için bilgilerinizin işlenmesi ve her iki
         formdaki bilgilerin yurt dışındaki hizmet sağlayıcılara aktarılması formdaki açık rızanıza dayanır (KVKK
-        m. 5/1 ve m. 9).
+        m. 5/1 ve m. 9). Asistan mesajlarının işlenmesi ve yapay zekâ hizmetine aktarılması da sohbeti başlatırken
+        verdiğiniz açık rızaya dayanır.
       </p>
 
       <h3>Kimlerle paylaşıyoruz</h3>
@@ -56,6 +65,10 @@ export default function PrivacyPolicy() {
         <li>
           <strong>Vercel Inc. (ABD):</strong> sitenin barındırıldığı hizmet. Siteden ve mobil uygulamadan gelen form
           istekleri bu sunuculardan geçer.
+        </li>
+        <li>
+          <strong>Google (Gemini) (ABD):</strong> asistan mesajlarınızdan cevap üretmek için kullandığımız yapay zekâ
+          hizmeti; yalnızca açık rıza verdiyseniz mesajlarınız buraya iletilir.
         </li>
         <li>
           <strong>[Form bildirim hizmeti] ([ülke]):</strong> form bilgileri bize bu hizmet üzerinden ulaşır.
@@ -67,6 +80,7 @@ export default function PrivacyPolicy() {
       <ul>
         <li>Sipariş bilgileri: vergi ve ticaret mevzuatının öngördüğü süre boyunca, [süre]</li>
         <li>Stok bildirimi talepleri: bildirim e-postası gönderildikten sonra silinir</li>
+        <li>Asistan sohbetleri: 24 saat (teknik hataya yol açan mesajlar: en fazla 14 gün)</li>
       </ul>
 
       <h3>Haklarınız</h3>

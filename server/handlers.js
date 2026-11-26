@@ -1,6 +1,7 @@
 // API uç noktaları. Her biri { method, headers, ip, body, query } alır, { status, headers?, body } döner;
 // Vercel'de server/vercelHandler.js, geliştirmede vite.config.js bu biçime çevirir.
-// env: WEBHOOK_URL ve JWT_SECRET (yalnızca sunucuda).
+// env: WEBHOOK_URL, JWT_SECRET ve ASSISTANT_URL (yalnızca sunucuda).
+import { forwardAssistant } from './forwardAssistant.js'
 import { forwardWebhook } from './forwardWebhook.js'
 import { consumeOrderToken, createOrderToken } from './orderToken.js'
 import { checkRateLimit } from './rateLimit.js'
@@ -136,9 +137,21 @@ export async function handleDeliveryEstimate(request) {
   }
 }
 
+// POST /api/assistant { sessionId, message, consent } → { reply } — IP başına dakikada 10 mesaj.
+// ASSISTANT_URL tanımlı değilse (ör. Vercel; n8n yalnızca yerelde) 503 döner, site sohbet kutusunu göstermez.
+export async function handleAssistant(request, env) {
+  if (request.method !== 'POST') return methodNotAllowed('POST')
+
+  const limit = checkRateLimit(`assistant:${request.ip}`)
+  if (!limit.allowed) return tooManyRequests(limit.retryAfter)
+
+  return forwardAssistant(request.body, env.ASSISTANT_URL)
+}
+
 export const routes = {
   '/api/webhook': handleWebhook,
   '/api/order-token': handleOrderToken,
   '/api/products': handleProducts,
   '/api/delivery-estimate': handleDeliveryEstimate,
+  '/api/assistant': handleAssistant,
 }

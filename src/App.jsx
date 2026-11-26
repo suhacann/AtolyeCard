@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import AssistantChat from './components/AssistantChat.jsx'
 import PrivacyPolicy from './components/PrivacyPolicy.jsx'
 import ProductList from './components/ProductList.jsx'
 import SiteQrCode from './components/SiteQrCode.jsx'
+import { isAssistantEnabled } from './data/assistantClient.js'
 
 const PRIVACY_HASH = '#gizlilik'
 
@@ -44,6 +46,8 @@ export default function App() {
           <a href={PRIVACY_HASH}>Gizlilik ve KVKK Aydınlatma Metni</a>
         </p>
       </footer>
+
+      {isAssistantEnabled && <AssistantChat />}
     </>
   )
 }

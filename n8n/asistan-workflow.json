@@ -29,7 +29,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Asistana gelen isteği doğrular. Site /api/asistan üzerinden { sessionId, message } gönderir.\n// sessionId tarayıcının ürettiği rastgele kimlik (Redis hafızasının anahtarı); kişisel veri değildir.\nconst body = $input.first().json.body ?? {};\nconst query = $input.first().json.query ?? {};\nconst sessionId = String(body.sessionId ?? '');\nconst message = String(body.message ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim();\nconst hatalar = [];\nif (!/^[A-Za-z0-9_-]{8,64}$/.test(sessionId)) hatalar.push('sessionId 8–64 karakter, yalnızca harf/rakam/-/_ olmalı');\nif (message.length < 1 || message.length > 500) hatalar.push('message 1–500 karakter olmalı');\nreturn [{ json: {\n  gecerli: hatalar.length === 0,\n  hatalar,\n  sessionId,\n  message,\n  // Yalnızca n8n'e doğrudan gelen isteklerde: videoda hata ağını göstermek için. /api/asistan bu alanı iletmez.\n  hataTesti: query.hataTesti === '1',\n} }];\n"
+        "jsCode": "// Asistana gelen isteği doğrular. Site /api/assistant üzerinden { sessionId, message } gönderir.\n// sessionId tarayıcının ürettiği rastgele kimlik (Redis hafızasının anahtarı); kişisel veri değildir.\nconst body = $input.first().json.body ?? {};\nconst query = $input.first().json.query ?? {};\nconst sessionId = String(body.sessionId ?? '');\nconst message = String(body.message ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim();\nconst hatalar = [];\nif (!/^[A-Za-z0-9_-]{8,64}$/.test(sessionId)) hatalar.push('sessionId 8–64 karakter, yalnızca harf/rakam/-/_ olmalı');\nif (message.length < 1 || message.length > 500) hatalar.push('message 1–500 karakter olmalı');\nreturn [{ json: {\n  gecerli: hatalar.length === 0,\n  hatalar,\n  sessionId,\n  message,\n  // Yalnızca n8n'e doğrudan gelen isteklerde: videoda hata ağını göstermek için. /api/assistant bu alanı iletmez.\n  hataTesti: query.hataTesti === '1',\n} }];\n"
       }
     },
     {
@@ -547,7 +547,10 @@
     "executionOrder": "v1",
     "timezone": "Europe/Istanbul",
     "errorWorkflow": "atolyeKartHata01",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false
   },
   "active": false,
   "pinData": {}
