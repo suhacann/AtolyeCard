@@ -65,10 +65,10 @@ Workflow adları standarda uyar: `AtölyeKart · <Alan> · <Ne yapar>`, sub-work
 
 | Workflow | n8n ID | Ne yapar |
 |---|---|---|
-| `siparis-workflow.json` | `PUAcp9tnJCGqbO3x` | Webhook `POST /webhook/atolyekart-siparis` → Switch "Hangi form?" → her dal Ortak doğrulama'yı çağırır. **Sipariş:** Code (hazırlanma süresi: kuksa 5 + 2/ek adet, kaşık 3 + 1/ek adet, en fazla 21 iş günü) → Sheet "AtölyeKart Siparişler" (Sayfa1) → Gemini (`gemini-3-flash-preview`) teşekkür maili taslağı (gönderilmez). **Stok:** "Stok Bildirimleri" sekmesi → AI Agent "Alternatif öneri" (Code Tool `stoktaki_urunler`) → öneri taslağı. Bilinmeyen event → Stop and Error |
-| `dogrulama-workflow.json` | `atolyeKartDogru1` | Ortak doğrulama sub-workflow'u: ürün ID'si, e-posta, rıza, ad, siparişte telefon/adet (kurallar `sanitizePayload.js` ile aynı). Geçersizse hata fırlatır, mesajda kişisel veri yok |
+| `siparis-workflow.json` | `PUAcp9tnJCGqbO3x` | Webhook `POST /webhook/atolyekart-siparis` → Switch "Hangi form?" → her dal Ortak doğrulama'yı çağırır. **Sipariş:** "Teslim süresi (sub)" (Teslim tarihi sub-workflow'u; kural `leadTime.js`'te) → Code "Sipariş satırı" → Sheet "AtölyeKart Siparişler" (Sayfa1) → Gemini (`gemini-3-flash-preview`) teşekkür maili taslağı (gönderilmez). **Stok:** "Stok Bildirimleri" sekmesi → AI Agent "Alternatif öneri" (araç `urun_katalogu` → Ürün kataloğu sub-workflow'u, yalnızca "stokta" olanları önerir) → öneri taslağı. Bilinmeyen event → Stop and Error |
+| `dogrulama-workflow.json` | `atolyeKartDogru1` | Ortak doğrulama sub-workflow'u: "Katalogu al (/api/products)" → ürün ID'si ve stok (sipariş stokta olmayan ürüne, stok bildirimi stoktaki ürüne yapılamaz), e-posta, rıza, ad, siparişte telefon/adet (kurallar `sanitizePayload.js` ile aynı). Geçersizse hata fırlatır, mesajda kişisel veri yok |
 | `hata-workflow.json` | `atolyeKartHata01` | Error Workflow: Sheet "Hatalar" sekmesine tarih, workflow, execution, node, mesaj, bağlantı. Elle (test) çalıştırmada tetiklenmez; yayındaki URL'ye `curl` ile test edilir |
-| `gunluk-ozet-workflow.json` | `atolyeKartOzet01` | Her gün 21:00 (Europe/Istanbul) Sayfa1'den o günün siparişlerini ürüne göre gruplar, "Günlük Özet" sekmesine yazar. Geçmiş gün için "Özet günü" node'una tarih elle yazılır |
+| `gunluk-ozet-workflow.json` | `atolyeKartOzet01` | Her gün 21:00 (Europe/Istanbul) Sayfa1'den o günün siparişlerini ürüne göre gruplar (fiyatlar "Katalogu al (/api/products)"dan), Hata yakalayıcı'ya bağlı, "Günlük Özet" sekmesine yazar. Geçmiş gün için "Özet günü" node'una tarih elle yazılır |
 | `rag-belge-yukleme-workflow.json` | `atolyeKartRag001` | Form http://localhost:5678/form/atolyekart-belge → aynı `metadata.belge`'nin eski parçalarını siler → Recursive splitter → Qdrant |
 | `sss-chatbot-workflow.json` | `atolyeKartChat01` | SSS chatbotu (aşağıda). MCP'ye açık tek workflow |
 | `asistan-workflow.json` | `atolyeKartAsist1` | **Final asistanı.** Webhook `POST /webhook/atolyekart-asistan` (`{ sessionId, message }`, yanıt `{ reply }`) → "Girdiyi doğrula" (sessionId 8–64 karakter, mesaj 1–500) → AI Agent "Atölye asistanı" (Gemini, sıcaklık 0.2) + araçlar `atolye_belgeleri` (Qdrant), `urun_katalogu`, `teslim_tarihi` (sub-workflow'lar) + Redis hafıza (anahtar `asistan:<sessionId>`, 24 saat). Hata ağı: Agent 2 deneme → hata çıkışı "Yedek cevap" (ziyaretçiye nazik mesaj, 200) → "Hatayı bildir" (Stop and Error) → Hata yakalayıcı Sheet'e yazar. Doğrudan n8n'e `?hataTesti=1` ile kasıtlı hata (video demosu). Agent araç çağırdıktan sonra `$('Node').item` çözülemez ("Paired item data … unavailable"): ifadelerde `.first()` kullan. KVKK: başarılı execution verisi kaydedilmez (`saveDataSuccessExecution: none`), hatalılar 14 gün (n8n budaması); Aydınlatma Metni buna göre. Site bu webhook'a `/api/assistant` üzerinden gelir. MCP'ye açık |
@@ -76,7 +76,7 @@ Workflow adları standarda uyar: `AtölyeKart · <Alan> · <Ne yapar>`, sub-work
 | `teslim-tarihi-workflow.json` | `atolyeKartTesl01` | Teslim tarihi (sub), sektöre özel özellik: girdi `urun` (ad ya da kod, Türkçe karaktersiz de olur), `adet`, `kisisel` → `/api/products` ile eşleştir → `/api/delivery-estimate` → "2 Aralık Çarşamba" gibi Türkçe tarih, tükendi/bayram notu. Bilinmeyen ürün → `hata` metni |
 | `drive-yedekleme-workflow.json` | `atolyeKartYedek1` | Her gece 03:00 (ve elle) n8n API'den tüm workflow'ları alır, tek JSON dosyası olarak Google Drive'a yükler. Credential: "n8n API" + Google Drive (n8n'de seçilir) |
 
-**Elle senkron tutulanlar** (`products.js` değişirse güncelle): doğrulama sub-workflow'undaki ürün→kategori kataloğu, `stoktaki_urunler` aracındaki stok listesi, günlük özetteki fiyatlar. Hazırlanma süresi kuralının kodda tek kaynağı `src/data/leadTime.js`; sipariş Code node'unda ve `siparis-sss` belgesinde hâlâ kopyası var. Final planında bunlar Ürün kataloğu / Teslim tarihi sub-workflow'larına bağlanacak.
+**Tek kaynak:** n8n'de ürün listesi, fiyat ya da hazırlanma kuralı kopyası yok. Doğrulama, günlük özet, stok önerisi ve asistan ürünleri canlı `/api/products`'tan, hazırlanma/teslim süresini Teslim tarihi sub-workflow'u → `/api/delivery-estimate`'ten alır (kaynak `src/data/products.js` ve `src/data/leadTime.js`). Bu yüzden ürün/kural değişikliği Vercel'e deploy edilince n8n'e de yansır. Tek metin kopyası `siparis-sss` belgesinde (RAG); kural değişirse belge yeni sürüm olarak yüklenir. Vercel'e erişilemezse bu akışlar 3 denemeden sonra hata verir ve Hata yakalayıcı'ya düşer.
 
 **Google Sheets bağlantısı:** Google Cloud uygulaması "Testing" modundaysa OAuth yenileme anahtarı 7 günde bir düşer ("needs to be reconnected"); sipariş ve Hata yakalayıcı birlikte hata verir. n8n → Credentials → Google Sheets account → yeniden bağlan (ya da Google Cloud'da uygulamayı "In production" yap).
 
@@ -121,7 +121,7 @@ Bu Mac'te `/usr/local/bin/docker` kırık bir bağlantı; komutları `PATH="/App
 - Chatbotun "geçmişi bilgi kaynağı sayma" kuralı yalnızca sistem mesajında; hafıza araç çağrılarını ve belge parçalarını da saklıyor
 - Rate limit sayacı bellek içi, sunucu örneği başına
 - KVKK aydınlatma metnindeki yer tutucular doldurulmadı; mail ve öneri taslakları gönderilmiyor
-- Ürün listesi n8n'in üç yerinde elle senkron (yukarıda)
+- n8n akışları ürün/kural için canlı siteye bağımlı (Vercel kapalıysa sipariş akışı hata verir; Hata yakalayıcı kaydeder)
 
 ## Final (3 Aralık)
 
