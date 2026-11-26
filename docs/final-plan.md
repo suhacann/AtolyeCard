@@ -43,7 +43,7 @@ Hata ağı: araçlarda yeniden deneme · Agent patlarsa nazik yedek cevap · Hat
 
 | Tarih | İş | Durum |
 |---|---|---|
-| 21–23 Kas | Bu plan; isimlendirme standardı; Drive yedekleme workflow'u, ilk yedek Drive'da | standart ✓, yedekleme kuruldu (Drive bağlantısı bekleniyor) |
+| 21–23 Kas | Bu plan; isimlendirme standardı; Drive yedekleme workflow'u, ilk yedek Drive'da | standart ✓, yedekleme yayında ve ilk yedek Drive'da ✓ (26 Kas) |
 | 24–26 Kas | `/api/products`; `urun_katalogu` + `teslim_tarihi` sub-workflow'ları; asistan workflow'u | uç noktalar canlıda ✓ (23 Kas, `/api/products`, `/api/delivery-estimate`); iki sub-workflow yayında ve test edildi ✓; asistan workflow'u yayında ve test edildi ✓ (23 Kas: katalog, teslim tarihi, bakım belgesi, tükenen ürün, ad hatırlama, başka ziyaretçi, Bitcoin → belgeden; geçersiz istek 400) |
 | 27–28 Kas | Hata ağı; sipariş akışını sub-workflow'lara bağlama | asistan hata ağı ✓ (yedek cevap + Hata yakalayıcı Sheet kaydı, `?hataTesti=1` #122 → #123); sipariş akışı sub-workflow'lara bağlandı ✓ (26 Kas: #136 sipariş, #139 stok önerisi `urun_katalogu` ile, #142 tükenmiş ürüne sipariş doğrulamada yakalandı → #144); Günlük özet'e Error Workflow ✓; n8n'de elle senkron kopya kalmadı ✓ |
 | 29–30 Kas | Sohbet kutusu + `/api/asistan`; uçtan uca test | sohbet kutusu (`AssistantChat`) + `POST /api/assistant` ✓ (26 Kas; sunucu testleri: 400/502/503/429 ve gerçek cevap); tarayıcıda deneme kullanıcıda |
@@ -53,7 +53,7 @@ Hata ağı: araçlarda yeniden deneme · Agent patlarsa nazik yedek cevap · Hat
 ## Ders ödevi ve kursu bitirme koşulları
 
 - [x] n8n API'den workflow listesini çektim — `python3 scripts/n8n-workflow-listesi.py`
-- [ ] Otomatik yedekleme workflow'unu kurdum — `AtölyeKart · Bakım · Drive yedekleme` (her gece 03:00 + elle), ilk yedek Drive'a düşünce işaretlenecek
+- [x] Otomatik yedekleme workflow'unu kurdum — `AtölyeKart · Bakım · Drive yedekleme` (her gece 03:00 + elle), ilk yedek Drive'da, yayında (26 Kas; klasör "AtölyeKart n8n yedekleri")
 - [x] Tüm workflow'larım isimlendirme standardına uyuyor — aşağıda, betik kontrol ediyor
 - [x] Final görevimin kapsamı net — bu belge
 - [x] Final asistanının eksik parçalarını listele ve iki haftalık plana yay — bu belge
