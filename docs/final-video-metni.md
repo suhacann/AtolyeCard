@@ -34,17 +34,17 @@ Metin konuşma dilinde; okumak yerine ana cümleleri kendi ağzınla söyle. Kö
 
 > Mesajlar yapay zekâ hizmetine, yani yurt dışına gittiği için önce açık rıza istiyorum; KVKK'yı ilk haftadan beri formlarda da böyle uyguluyorum.
 
-**[Soru 1 — sektöre özel özellik]** "Bugün 2 kuksa sipariş versem ne zaman elimde olur?"
+**[Soru 1 — sektöre özel özellik, örnek soru düğmesine tıkla → Gönder]** "Bugün 2 kuksa sipariş versem ne zaman elimde olur?"
 
 > Bu benim sektöre özel özelliğim. El yapımı olduğu için her ürünün bir hazırlanma süresi var. Asistan tahmin etmiyor, hesaplıyor: hafta sonlarını ve resmî tatilleri atlayıp kargoya veriliş gününü ve teslim aralığını gün adıyla veriyor. Sonda "teslim hesabı" diye kaynağını da söylüyor.
 
-**[Soru 2 — RAG + hafıza]** "Peki onu bulaşık makinesinde yıkayabilir miyim?"
+**[Soru 2 — RAG + hafıza, elle yaz; düğmedeki "Kuksa bulaşık…" sorusunu kullanma, hafızayı göstermez]** "Peki onu bulaşık makinesinde yıkayabilir miyim?"
 
 > "Onu" dedim, kuksayı kastettiğimi hafızadan anladı. Cevabı da kafasından değil, atölyenin bakım rehberinden buldu; altta belgenin adı ve sürümü yazıyor.
 
-**[Soru 3 — katalog]** "Kiraz kaşık stokta mı?"
+**[Soru 3 — katalog, mesaj kutusunun üstündeki düğmeye tıkla → Gönder]** "Hangi ürünler stokta?"
 
-> Ürün ve stok bilgisi sitenin kendi ürün listesinden geliyor. Tükenmiş olduğunu söyleyip stok bildirimi formunu öneriyor.
+> Ürün, fiyat ve stok bilgisi sitenin kendi ürün listesinden geliyor. Stoktakileri fiyatıyla sayıyor; tükenen Kiraz kaşık için stok bildirimi formunu öneriyor. Sorulmamış örnek sorular da sohbet boyunca burada duruyor.
 
 **[Sayfayı yenile]**
 

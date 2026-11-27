@@ -20,6 +20,9 @@ export default function AssistantChat() {
   }, [session.messages, status, isOpen])
 
   const isSending = status === 'sending'
+  // Henüz sorulmamış örnek sorular sohbet boyunca mesaj kutusunun üstünde kalır.
+  const askedTexts = new Set(session.messages.filter((m) => m.from === 'user').map((m) => m.text))
+  const remainingExamples = ASSISTANT_EXAMPLES.filter((example) => !askedTexts.has(example))
 
   const startChat = (event) => {
     event.preventDefault()
@@ -93,7 +96,7 @@ export default function AssistantChat() {
             {session.messages.length === 0 && (
               <div className="assistant-chat__examples">
                 <p>Örnek sorular:</p>
-                {ASSISTANT_EXAMPLES.map((example) => (
+                {remainingExamples.map((example) => (
                   <button key={example} type="button" onClick={() => setDraft(example)}>
                     {example}
                   </button>
@@ -116,6 +119,16 @@ export default function AssistantChat() {
               </p>
             )}
           </div>
+
+          {session.messages.length > 0 && remainingExamples.length > 0 && (
+            <div className="assistant-chat__suggestions" aria-label="Örnek sorular">
+              {remainingExamples.map((example) => (
+                <button key={example} type="button" onClick={() => setDraft(example)} disabled={isSending}>
+                  {example}
+                </button>
+              ))}
+            </div>
+          )}
 
           <form className="assistant-chat__form" onSubmit={handleSubmit}>
             <label htmlFor={`${id}-message`}>Sorunuz (ad, telefon, adres gibi kişisel bilgi yazmayın)</label>

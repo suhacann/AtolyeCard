@@ -4,7 +4,7 @@ const API_BASE = `${import.meta.env.BASE_URL}api`
 const STORAGE_KEY = 'atolyekart-asistan'
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000 // n8n'deki Redis hafızasıyla aynı: 24 saat
 
-// Sohbet boşken gösterilen örnek sorular (tıklanınca kutuya yazılır).
+// Örnek sorular: sohbet boşken ortada, sonra henüz sorulmamış olanlar mesaj kutusunun üstünde (tıklanınca kutuya yazılır).
 export const ASSISTANT_EXAMPLES = [
   'Bugün 2 kuksa sipariş versem ne zaman elimde olur?',
   'Kuksa bulaşık makinesinde yıkanır mı?',
