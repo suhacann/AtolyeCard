@@ -81,7 +81,7 @@ Metin konuşma dilinde; okumak yerine ana cümleleri kendi ağzınla söyle. Kö
 
 > Neden böyle kurdum, üç karar:
 >
-> 1. **Kurallar tek yerde.** Başta ürün listesi ve hazırlanma kuralı n8n'de üç ayrı yerde kopyaydı; birini değiştirsem diğerleri eskide kalıyordu. Hepsini sitenin koduna ve iki API'ye topladım; n8n oradan okuyor.
+> 1. **Kurallar tek yerde.** Önceki haftalarda ürün listesi, fiyatlar, stok durumu ve hazırlanma süresi kuralı n8n'de üç ayrı workflow'un içinde elle yazılmış kopyalardı: doğrulamada, günlük özette ve sipariş akışında. Örneğin kuksanın fiyatını sitede değiştirsem, n8n'deki kopyayı unutursam günlük özet eski fiyatla ciro hesaplayacaktı. Bu kopyaların hepsini sildim. Bilgi artık yalnızca sitenin kodunda duruyor; site bunu iki API ile dışarı açıyor, n8n'deki bütün akışlar da her çalıştığında oradan okuyor. Böylece bir değişiklik tek yerde yapılıyor ve her yere aynı anda yansıyor.
 > 2. **AI tahmin etmesin, araç kullansın.** Tarih, fiyat, stok gibi bilgileri modelin uydurmasını istemedim. Hesap ve veri araçlarda, model yalnızca soruyu anlayıp doğru aracı seçiyor ve cevabı yazıyor; her cevabın kaynağı görünüyor.
 > 3. **Hata sessiz kalmasın, ziyaretçi de boş kalmasın.** Yeniden deneme, yedek cevap ve hata kaydı.
 >
