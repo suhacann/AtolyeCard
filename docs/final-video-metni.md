@@ -91,7 +91,7 @@ Metin konuşma dilinde; okumak yerine ana cümleleri kendi ağzınla söyle. Kö
 
 ## Teslim kontrol listesi
 
-- [ ] Video ≤ 5 dk, sıra Demo → Mimari → Kararlar
-- [ ] Geliştirme süreci ve yöntemler anlatıldı
-- [ ] Drive'daki ödev klasörüne yüklendi
-- [ ] 3 Aralık'tan önce
+- [ ] Video ≤ 5 dk — kayıt 6:28 oldu, bilerek kısaltılmadı; sıra Demo → Mimari → Kararlar ✓
+- [x] Geliştirme süreci ve yöntemler anlatıldı
+- [x] Drive'daki ödev klasörüne yüklendi ("Vibe Coding AtolyeKart Final Projesi.mov", 29 Kas)
+- [x] 3 Aralık'tan önce
